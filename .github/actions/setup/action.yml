@@ -1,0 +1,14 @@
+name: Setup Go and Wails
+description: Install Go from go.mod and the matching Wails CLI.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+        cache: true
+
+    - name: Install Wails
+      shell: bash
+      run: go install "github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)"
