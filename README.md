@@ -6,6 +6,15 @@ A tiny native password generator for macOS.
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue?logo=apple&logoColor=white)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-arm64-black?logo=apple&logoColor=white)
 
+## Install
+
+Requires macOS 15 or later on Apple silicon. Install the latest release into
+`/Applications`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ernilambar/passyog/main/install.sh | bash
+```
+
 ## Features
 
 - Length from 4 to 128 characters with lowercase, uppercase, digits and symbols,

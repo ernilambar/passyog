@@ -111,6 +111,7 @@ checks plus the arm64 bundle and `dist/Passyog-macos-arm64.zip` for a release.
 | `settings.go` | Settings defaults, loading and saving |
 | `settings_test.go` | Tests for settings persistence |
 | `window_state.go` | Window place persistence |
+| `install.sh` | Download, verify and install the latest release |
 | `scripts/dev.sh` | Build, install to `/Applications` and open the app |
 | `scripts/bundle.sh` | Run the quality gate and build `dist/` assets |
 | `scripts/release.sh` | Tag and push a release matching `wails.yaml` |
