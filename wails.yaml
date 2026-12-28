@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://v3.wails.io/schemas/wails.v3.json
+version: 3
+project:
+  name: Passyog
+  product_name: Passyog
+  identifier: com.passyog.app
+  version: 0.1.0
+  binary_name: passyog
+  company: Passyog
+  description: A small macOS password generator
+  copyright: © 2026 Passyog
+  comments: Passwords are generated in Go with crypto/rand.
+  native: true
+  icon: build/appicon.png
+frontend:
+  disabled: true
+build:
+  output: bin
+dev:
+  watch: ['**/*.go', go.mod, go.sum, wails.yaml]
+darwin:
+  minimum_version: "13.0"
+  formats: [dmg]
+packages:
+  dmg:
+    background: build/darwin/dmg-background.png

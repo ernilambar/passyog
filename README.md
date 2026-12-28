@@ -1,11 +1,9 @@
 # Passyog
 
-A small password generator for macOS. The window is vanilla JavaScript in a
-WKWebView; the passwords themselves are made by Go with `crypto/rand`, so no
-randomness comes from the page.
-
-Built with [MyGo](https://github.com/egoist/mygo), which packages the Go
-backend and the web frontend into one `.app`.
+A small password generator for macOS. The window is written in Go with
+[Wails v3](https://v3.wails.io) and FluidUI, which draws it on the GPU; there is
+no HTML, JavaScript or web view. Passwords themselves are made by Go with
+`crypto/rand`.
 
 ## Features
 
@@ -14,60 +12,59 @@ backend and the web frontend into one `.app`.
   selected type when you ask for it
 - Optional exclusion of look-alike characters (`I l 1 O 0 o`)
 - Entropy estimate and a strength label, recomputed as you change settings
-- Copy to the macOS clipboard through Go
-- Remembers your settings between launches, and the window where you left it
+- Copy to the macOS clipboard through FluidUI
+- Remembers your settings and where you left the window between launches
+- Follows the system's light and dark appearance, in Passyog's blue theme
+- Keyboard shortcuts: `⌘R` or Space regenerates, `⌘C` copies
 
 ## Requirements
 
+- macOS 13 or later with the Xcode Command Line Tools
 - Go 1.27.3 or later
-- [Bun](https://bun.sh) (the scripts use it; npm works too)
+- Wails v3.2 CLI:
+  `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`
 
 ## Develop
 
 ```sh
-bun install
-bun run dev
+wails3 dev
 ```
 
-`mygo dev` starts Vite, builds a development app and reloads it when Go or the
-frontend changes. Opening the Vite URL in a browser shows the layout, but the
-Generate and Copy buttons only work inside the app.
+`wails3 dev` builds, opens the real window, and restarts when a Go file changes.
+Set `WAILS_FLUIDUI_MCP=127.0.0.1:8765` to expose FluidUI's automation tools.
 
-## Build
+## Shot and build
 
 ```sh
-bun run build
+wails3 shot --out /tmp/passyog.png
+wails3 build
+wails3 package
 ```
 
-Writes `build/darwin-arm64/Passyog.app` and a disk image beside it.
+`wails3 shot` draws the first window off screen to a PNG; add `--dark` to see the
+dark theme. `wails3 build` writes `bin/Passyog.app`. `wails3 package` writes an
+ad hoc-signed disk image in `bin/`.
 
 ## Layout
 
-| Path            | What it holds                                         |
-| --------------- | ----------------------------------------------------- |
-| `main.go`       | The app window and the `Passwords` service            |
-| `password.go`   | Password generation, with no framework dependencies   |
+| Path             | What it holds                                        |
+| ---------------- | ---------------------------------------------------- |
+| `main.go`        | The Wails app, window options and custom theme       |
+| `ui.go`          | FluidUI layout, properties, actions and shortcuts    |
+| `password.go`    | Password generation, with no framework dependencies  |
 | `password_test.go` | Tests for lengths, character sets and options      |
-| `index.html`    | The page                                              |
-| `src/main.js`   | The page's behaviour, vanilla JavaScript              |
-| `src/style.css` | The light and dark appearance                         |
-| `mygo.json`     | App name, identifier, window build and packaging      |
-| `resources/`    | The app icon                                          |
+| `settings.go`    | Settings defaults, loading and saving                |
+| `window_state.go` | Window place persistence                             |
+| `wails.yaml`     | App identity, build and packaging                    |
+| `build/`         | The app icon and disk image background               |
 
 ## How it works
 
-The page calls two methods on the Go service:
-
-```js
-const { value, entropy } = await call("Passwords.Generate", options);
-await call("Passwords.Copy", value);
-```
-
-`Generate` picks every character with `crypto/rand` and returns the password
-with its entropy in bits; MyGo's IPC turns a Go `error` into a rejected
-promise. The options are `length`, `lowercase`, `uppercase`, `digits`,
+`password.go` picks every character with `crypto/rand` and returns the password
+with its entropy in bits. `ui.go` keeps the screen state in `fluidui.Property`
+values and binds the controls to them, so the window follows the state without
+any JavaScript. The options are `length`, `lowercase`, `uppercase`, `digits`,
 `symbols`, `noLookalikes` and `requireEach`.
 
-`bun run generate` writes a typed TypeScript client to `.mygo/bindings.ts` if
-you ever add one; this frontend is plain JavaScript and calls the methods by
-name.
+Settings and window state are saved as JSON in
+`~/Library/Application Support/Passyog/` (`settings.json` and `window.json`).
