@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Build the app bundle, install it to /Applications and relaunch it.
+#
+#   ./scripts/dev.sh             build bin/Passyog.app
+#   ./scripts/dev.sh --release   publishable build via scripts/bundle.sh
+#
+# Installing the bundle is what makes bundle-only behaviour testable: the Dock
+# icon, the app menu and LaunchServices registration come from the bundle, not
+# from a bare binary. The copy already in /Applications is killed first, so its
+# running shell is lost.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+# Read a scalar from a top-level section of wails.yaml, e.g. project product_name.
+read_yaml() {
+    awk -v section="$1" -v key="$2" '
+        /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+        /^[^[:space:]]/ {
+            current = $0
+            sub(/:.*/, "", current)
+            next
+        }
+        current == section && $1 == key ":" {
+            $1 = ""
+            sub(/^[[:space:]]+/, "")
+            sub(/[[:space:]]+#.*$/, "")
+            gsub(/^["'\'']|["'\'']$/, "")
+            print
+            exit
+        }
+    ' "$root/wails.yaml"
+}
+
+app_name="$(read_yaml project product_name)"
+binary_name="$(read_yaml project binary_name)"
+version="$(read_yaml project version)"
+deployment_target="$(read_yaml darwin minimum_version)"
+if [ -z "$app_name" ] || [ -z "$binary_name" ] || [ -z "$version" ] || [ -z "$deployment_target" ]; then
+    printf 'error: wails.yaml must define project.product_name, project.binary_name, project.version and darwin.minimum_version\n' >&2
+    exit 1
+fi
+
+usage() {
+    cat <<'EOF'
+usage: scripts/dev.sh [--release]
+
+  --release  run scripts/bundle.sh and install its verified bundle
+EOF
+}
+
+release=false
+for arg in "$@"; do
+    case "$arg" in
+        --release) release=true ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            printf 'unknown argument: %s\n\n' "$arg" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [ "$(uname -s)" != "Darwin" ]; then
+    printf 'error: this app targets macOS only (this host is %s)\n' "$(uname -s)" >&2
+    exit 1
+fi
+
+macos_version="$(sw_vers -productVersion)"
+if ! awk -v v="$macos_version" 'BEGIN { split(v, p, "."); exit !(p[1] + 0 >= 15) }'; then
+    printf 'error: macOS 15 or later required (this host is %s)\n' "$macos_version" >&2
+    exit 1
+fi
+
+# hw.optional.arm64 stays 1 on Apple silicon even under Rosetta, where uname -m
+# reports x86_64; checking the hardware keeps an Intel build from being tested
+# as if it were a supported target.
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" != "1" ]; then
+    printf 'error: Apple silicon required; this is an Intel Mac\n' >&2
+    exit 1
+fi
+
+if $release; then
+    "$root/scripts/bundle.sh"
+    app="$root/dist/$app_name.app"
+else
+    wails="${WAILS:-$(command -v wails3 || true)}"
+    if [ -z "$wails" ]; then
+        wails="$(go env GOPATH)/bin/wails3"
+    fi
+    if [ ! -x "$wails" ]; then
+        wails_version="$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)"
+        printf 'error: wails3 CLI not found; install with:\n' >&2
+        printf '  go install github.com/wailsapp/wails/v3/cmd/wails3@%s\n' "$wails_version" >&2
+        exit 1
+    fi
+
+    printf '==> wails3 build (darwin/arm64)\n'
+    "$wails" build --targets darwin/arm64
+
+    app="$root/bin/$app_name.app"
+fi
+if [ ! -d "$app" ]; then
+    printf 'error: expected bundle not found: %s\n' "$app" >&2
+    exit 1
+fi
+
+binary="$app/Contents/MacOS/$binary_name"
+app_arch="$(lipo -archs "$binary" 2>/dev/null || true)"
+if [ "$app_arch" != "arm64" ]; then
+    printf 'error: expected arm64 app binary, got: %s\n' "${app_arch:-none}" >&2
+    exit 1
+fi
+
+min_version="$(plutil -extract LSMinimumSystemVersion raw -o - "$app/Contents/Info.plist" 2>/dev/null || true)"
+if [ "$min_version" != "$deployment_target" ]; then
+    printf 'error: expected LSMinimumSystemVersion %s, got: %s\n' "$deployment_target" "${min_version:-none}" >&2
+    exit 1
+fi
+
+binary_version="$(vtool -show-build "$binary" 2>/dev/null | awk '/minos/ { print $2; exit }')"
+if [ "$binary_version" != "$deployment_target" ]; then
+    printf 'error: expected Mach-O minos %s, got: %s\n' "$deployment_target" "${binary_version:-none}" >&2
+    exit 1
+fi
+
+dest="/Applications/$app_name.app"
+lsregister="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+if pkill -f "$dest/Contents/MacOS/"; then
+    while pgrep -f "$dest/Contents/MacOS/"; do
+        sleep 0.1
+    done
+fi
+
+rm -rf "$dest"
+ditto "$app" "$dest"
+# Finder only notices a replaced bundle once LaunchServices forgets the old one.
+"$lsregister" -f "$dest"
+
+printf 'Installed %s (%s) to %s\n' "$app" "$version" "$dest"
+open "$dest"

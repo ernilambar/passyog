@@ -1,4 +1,5 @@
 /bin/
+/dist/
 /.wails/
 /*.png
 /trace.jsonl

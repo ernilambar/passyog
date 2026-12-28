@@ -3,7 +3,7 @@
 A small password generator for macOS. The window is written in Go with
 [Wails v3](https://v3.wails.io) and FluidUI, which draws it on the GPU; there is
 no HTML, JavaScript or web view. Passwords themselves are made by Go with
-`crypto/rand`.
+`crypto/rand`. Only macOS 15 or later on Apple silicon is supported.
 
 ## Features
 
@@ -19,7 +19,8 @@ no HTML, JavaScript or web view. Passwords themselves are made by Go with
 
 ## Requirements
 
-- macOS 13 or later with the Xcode Command Line Tools
+- macOS 15 (Sequoia) or later on Apple silicon (arm64 only), with the Xcode
+  Command Line Tools
 - Go 1.27.3 or later
 - Wails v3.2 CLI:
   `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`
@@ -33,17 +34,46 @@ wails3 dev
 `wails3 dev` builds, opens the real window, and restarts when a Go file changes.
 Set `WAILS_FLUIDUI_MCP=127.0.0.1:8765` to expose FluidUI's automation tools.
 
+To test the installed app bundle, run:
+
+```sh
+./scripts/dev.sh
+```
+
+`scripts/dev.sh` builds the arm64 bundle, installs it to `/Applications` and
+opens it; add `--release` to install the verified bundle from `dist/` instead.
+
 ## Shot and build
 
 ```sh
 wails3 shot --out /tmp/passyog.png
-wails3 build
-wails3 package
+wails3 build --targets darwin/arm64
+wails3 package --targets darwin/arm64
 ```
 
 `wails3 shot` draws the first window off screen to a PNG; add `--dark` to see the
 dark theme. `wails3 build` writes `bin/Passyog.app`. `wails3 package` writes an
 ad hoc-signed disk image in `bin/`.
+
+To run the quality gate and build release assets for the GitHub release and
+Homebrew tap:
+
+```sh
+./scripts/bundle.sh
+```
+
+It writes `dist/Passyog.app`, `dist/Passyog-macos-arm64.zip` and
+`dist/SHA256SUMS`.
+
+## Release
+
+```sh
+./scripts/release.sh v0.1.0
+```
+
+It checks the tag against `project.version` in `wails.yaml`, runs
+`scripts/bundle.sh`, tags the commit and pushes the tag. The release workflow
+attaches `Passyog-macos-arm64.zip` and `SHA256SUMS` to the GitHub release.
 
 ## Layout
 
@@ -55,6 +85,10 @@ ad hoc-signed disk image in `bin/`.
 | `password_test.go` | Tests for lengths, character sets and options      |
 | `settings.go`    | Settings defaults, loading and saving                |
 | `window_state.go` | Window place persistence                             |
+| `scripts/dev.sh` | Build, install to `/Applications` and open the app   |
+| `scripts/bundle.sh` | Run the quality gate and build `dist/` assets     |
+| `scripts/release.sh` | Tag and push a release matching `wails.yaml`     |
+| `.github/workflows/release.yml` | Publish the release and bump the tap |
 | `wails.yaml`     | App identity, build and packaging                    |
 | `build/`         | The app icon and disk image background               |
 
