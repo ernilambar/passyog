@@ -14,7 +14,6 @@ A tiny native password generator for macOS.
 - Live entropy estimate and strength label
 - Copy to clipboard (`⌘C`); `⌘R` or Space regenerates
 
-## Contributing
+## License
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the quality gate, project
-conventions and a map of the repository.
+[MIT](LICENSE) © [Nilambar Sharma](https://www.nilambar.net)
