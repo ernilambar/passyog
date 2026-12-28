@@ -2,30 +2,17 @@
 
 A tiny native password generator for macOS.
 
-It is written in Go with [Wails v3](https://v3.wails.io) and FluidUI, which
-draws the window on the GPU. There is no HTML, JavaScript or web view, and
-passwords are generated in Go with `crypto/rand`. Only macOS 15 or later on
-Apple silicon is supported.
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/passyog)](https://github.com/ernilambar/passyog/releases)
+![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue?logo=apple&logoColor=white)
+![Apple silicon](https://img.shields.io/badge/Apple%20silicon-arm64-black?logo=apple&logoColor=white)
 
 ## Features
 
-- Length from 4 to 128 characters
-- Lowercase, uppercase, digits and symbols, optionally requiring at least one
-  of each selected type
+- Length from 4 to 128 characters with lowercase, uppercase, digits and symbols,
+  optionally requiring one of each
 - Optional exclusion of look-alike characters (`I l 1 O 0 o`)
 - Live entropy estimate and strength label
-- Copy to the macOS clipboard
-- Remembers settings and window position between launches
-- Follows the system light and dark appearance
-- Shortcuts: `⌘R` or Space regenerates, `⌘C` copies
-
-## Requirements
-
-- macOS 15 (Sequoia) or later on Apple silicon (arm64 only), with the Xcode
-  Command Line Tools
-- Go 1.27.3 or later
-- Wails v3.2 CLI:
-  `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`
+- Copy to clipboard (`⌘C`); `⌘R` or Space regenerates
 
 ## Contributing
 
