@@ -8,7 +8,7 @@ project:
   version: 0.1.0
   binary_name: passyog
   company: Passyog
-  description: A small macOS password generator
+  description: A tiny native password generator for macOS
   copyright: © 2026 Passyog
   comments: Passwords are generated in Go with crypto/rand.
   native: true

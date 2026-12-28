@@ -1,9 +1,9 @@
 # Contributing
 
-Passyog is a macOS-only password generator written in Go. The interface uses
-Wails v3.2 and FluidUI, which draws every widget on the GPU; there is no HTML,
-JavaScript, CSS or web view. Supported platform: macOS 15 or later on Apple
-silicon (arm64 only).
+Passyog is a tiny native password generator for macOS, written in Go. The
+interface uses Wails v3.2 and FluidUI, which draws every widget on the GPU;
+there is no HTML, JavaScript, CSS or web view. Supported platform: macOS 15 or
+later on Apple silicon (arm64 only).
 
 ## Setup
 
