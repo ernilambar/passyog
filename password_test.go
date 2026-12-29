@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"math"
 	"strings"
 	"testing"
 )
@@ -112,5 +114,66 @@ func TestGenerateRejectsInvalidOptions(t *testing.T) {
 				t.Fatalf("generatePassword(%+v) = nil error", opts)
 			}
 		})
+	}
+}
+
+func TestGenerateSafeSymbols(t *testing.T) {
+	opts := allTypes
+	opts.SafeSymbols = true
+	opts.RequireEach = true
+	opts.Length = 128
+
+	pw, err := generatePassword(opts)
+	if err != nil {
+		t.Fatalf("generatePassword: %v", err)
+	}
+	if !strings.ContainsAny(pw.Value, safeSymbolChars) {
+		t.Fatalf("%q has no safe symbol", pw.Value)
+	}
+	for _, r := range pw.Value {
+		if strings.ContainsRune(lowercaseChars+uppercaseChars+digitChars, r) {
+			continue
+		}
+		if !strings.ContainsRune(safeSymbolChars, r) {
+			t.Fatalf("%q holds %q, which is not a safe symbol", pw.Value, r)
+		}
+	}
+	want := len(lowercaseChars) + len(uppercaseChars) + len(digitChars) + len(safeSymbolChars)
+	if pw.PoolSize != want {
+		t.Fatalf("pool = %d, want %d", pw.PoolSize, want)
+	}
+	bits := float64(opts.Length) * math.Log2(float64(want))
+	if math.Abs(pw.Entropy-bits) > 0.05 {
+		t.Fatalf("entropy = %v, want about %v for the reduced pool", pw.Entropy, bits)
+	}
+}
+
+func TestSafeSymbolsNeedsSymbols(t *testing.T) {
+	opts := PasswordOptions{Length: 128, Lowercase: true, Uppercase: true, Digits: true, SafeSymbols: true}
+
+	pw, err := generatePassword(opts)
+	if err != nil {
+		t.Fatalf("generatePassword: %v", err)
+	}
+	if strings.ContainsAny(pw.Value, symbolChars) {
+		t.Fatalf("%q holds a symbol while symbols are off", pw.Value)
+	}
+	want := len(lowercaseChars) + len(uppercaseChars) + len(digitChars)
+	if pw.PoolSize != want {
+		t.Fatalf("pool = %d, want %d", pw.PoolSize, want)
+	}
+}
+
+func TestSafeSymbolsIsAnOption(t *testing.T) {
+	data, err := json.Marshal(PasswordOptions{})
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatalf("json.Unmarshal: %v", err)
+	}
+	if _, ok := fields["safeSymbols"]; !ok {
+		t.Fatalf("PasswordOptions has no safeSymbols option: %s", data)
 	}
 }

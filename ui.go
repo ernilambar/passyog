@@ -25,6 +25,7 @@ const (
 	idUppercase     = "uppercase"
 	idDigits        = "digits"
 	idSymbols       = "symbols"
+	idSafeSymbols   = "safe-symbols"
 	idNoLookalikes  = "no-lookalikes"
 	idRequireEach   = "require-each"
 )
@@ -37,14 +38,16 @@ type passwordView struct {
 	notice    *fluidui.Property[string]
 	copyLabel *fluidui.Property[string]
 
-	length       fluidui.Ref[float64]
-	lengthText   fluidui.Ref[string]
-	lowercase    fluidui.Ref[bool]
-	uppercase    fluidui.Ref[bool]
-	digits       fluidui.Ref[bool]
-	symbols      fluidui.Ref[bool]
-	noLookalikes fluidui.Ref[bool]
-	requireEach  fluidui.Ref[bool]
+	length             fluidui.Ref[float64]
+	lengthText         fluidui.Ref[string]
+	lowercase          fluidui.Ref[bool]
+	uppercase          fluidui.Ref[bool]
+	digits             fluidui.Ref[bool]
+	symbols            fluidui.Ref[bool]
+	safeSymbols        fluidui.Ref[bool]
+	safeSymbolsEnabled fluidui.Ref[bool]
+	noLookalikes       fluidui.Ref[bool]
+	requireEach        fluidui.Ref[bool]
 
 	level         fluidui.Ref[int]
 	passwordText  fluidui.Ref[string]
@@ -66,6 +69,7 @@ func newPasswordView(settings *fluidui.Property[Settings]) *passwordView {
 	copyLabel := fluidui.NewProperty("Copy")
 
 	lengthField := fluidui.FieldOf(settings, func(s *Settings) *int { return &s.Length })
+	symbolsField := fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Symbols })
 	length := fluidui.Mapped(lengthField,
 		func(n int) float64 { return float64(n) },
 		func(value float64) int { return clampLength(int(math.Round(value))) })
@@ -77,15 +81,17 @@ func newPasswordView(settings *fluidui.Property[Settings]) *passwordView {
 		notice:    notice,
 		copyLabel: copyLabel,
 
-		length:       length,
-		lengthText:   fluidui.Computed(lengthField, strconv.Itoa),
-		lowercase:    fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Lowercase }),
-		uppercase:    fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Uppercase }),
-		digits:       fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Digits }),
-		symbols:      fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Symbols }),
-		noLookalikes: fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.NoLookalikes }),
-		requireEach:  fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.RequireEach }),
-		level:        fluidui.Computed(entropy, strengthLevelFor),
+		length:             length,
+		lengthText:         fluidui.Computed(lengthField, strconv.Itoa),
+		lowercase:          fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Lowercase }),
+		uppercase:          fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Uppercase }),
+		digits:             fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.Digits }),
+		symbols:            symbolsField,
+		safeSymbols:        fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.SafeSymbols }),
+		safeSymbolsEnabled: fluidui.Computed(symbolsField, func(on bool) bool { return on }),
+		noLookalikes:       fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.NoLookalikes }),
+		requireEach:        fluidui.FieldOf(settings, func(s *Settings) *bool { return &s.RequireEach }),
+		level:              fluidui.Computed(entropy, strengthLevelFor),
 		passwordText: fluidui.Computed(password, func(value string) string {
 			if value == "" {
 				return "—"
@@ -248,15 +254,16 @@ func (v *passwordView) content() fluidui.Element {
 	).ID("length-card").Padding(12, 16)
 
 	typesCard := fluidui.NewCard(fluidui.CardProps{Title: "Character types"},
-		switchRow(idLowercase, "Lowercase", "a–z", v.lowercase),
-		switchRow(idUppercase, "Uppercase", "A–Z", v.uppercase),
-		switchRow(idDigits, "Digits", "0–9", v.digits),
-		switchRow(idSymbols, "Symbols", "! @ # $", v.symbols),
+		switchRow(idLowercase, "Lowercase", "a–z", v.lowercase, nil),
+		switchRow(idUppercase, "Uppercase", "A–Z", v.uppercase, nil),
+		switchRow(idDigits, "Digits", "0–9", v.digits, nil),
+		switchRow(idSymbols, "Symbols", "! @ # $", v.symbols, nil),
 	).ID("types-card")
 
 	optionsCard := fluidui.NewCard(fluidui.CardProps{Title: "Options"},
-		switchRow(idNoLookalikes, "Exclude look-alikes", "I l 1 O 0 o", v.noLookalikes),
-		switchRow(idRequireEach, "Require each type", "At least one of every selected type", v.requireEach),
+		switchRow(idNoLookalikes, "Exclude look-alikes", "I l 1 O 0 o", v.noLookalikes, nil),
+		switchRow(idRequireEach, "Require each type", "At least one of every selected type", v.requireEach, nil),
+		switchRow(idSafeSymbols, "Safe symbols", "Shell-friendly: - _ . + = @", v.safeSymbols, v.safeSymbolsEnabled),
 	).ID("options-card")
 
 	footer := fluidui.Text("Made on this Mac with Go crypto/rand").
@@ -286,13 +293,20 @@ func (v *passwordView) content() fluidui.Element {
 	return fluidui.FlexColumn(children...).ID("root").Fill()
 }
 
-func switchRow(id, name, hint string, checked fluidui.Ref[bool]) fluidui.Element {
+// switchRow builds a labelled switch. A non-nil enabled ref gates the row, so a
+// dependent option dims with its control instead of looking clickable.
+func switchRow(id, name, hint string, checked, enabled fluidui.Ref[bool]) fluidui.Element {
+	label := fluidui.Text(name).ID(id + "-name").Weight(500)
+	desc := fluidui.Text(hint).ID(id + "-hint").FontSize(11).Muted()
+	toggle := fluidui.Switch().ID(id).BindChecked(checked).AccessibleName(name)
+	if enabled != nil {
+		label = label.BindEnabled(enabled)
+		desc = desc.BindEnabled(enabled)
+		toggle = toggle.BindEnabled(enabled)
+	}
 	return fluidui.FlexRow(
-		fluidui.FlexColumn(
-			fluidui.Text(name).Weight(500),
-			fluidui.Text(hint).FontSize(11).Muted(),
-		).Gap(1).Grow(1),
-		fluidui.Switch().ID(id).BindChecked(checked).AccessibleName(name),
+		fluidui.FlexColumn(label, desc).Gap(1).Grow(1),
+		toggle,
 	).Align(fluidui.AlignCenter).Gap(12)
 }
 

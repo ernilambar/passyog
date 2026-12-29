@@ -16,6 +16,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 		Uppercase:    false,
 		Digits:       true,
 		Symbols:      false,
+		SafeSymbols:  true,
 		NoLookalikes: true,
 		RequireEach:  false,
 	}
@@ -48,7 +49,8 @@ func TestLoadSettingsMergesValidValues(t *testing.T) {
 		"lowercase": false,
 		"uppercase": "no",
 		"digits": true,
-		"symbols": null
+		"symbols": null,
+		"safeSymbols": true
 	}`
 	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		t.Fatal(err)
@@ -68,6 +70,9 @@ func TestLoadSettingsMergesValidValues(t *testing.T) {
 	}
 	if !got.Symbols {
 		t.Error("Symbols = false, want default true for null")
+	}
+	if !got.SafeSymbols {
+		t.Error("SafeSymbols = false, want true")
 	}
 	if !got.NoLookalikes || !got.RequireEach {
 		t.Errorf("missing options lost their defaults: %+v", got)

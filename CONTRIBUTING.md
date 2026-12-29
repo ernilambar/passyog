@@ -64,7 +64,7 @@ checks plus the arm64 bundle and `dist/Passyog-macos-arm64.zip` for a release.
    passwords in UI code.
 2. **Options are a contract.** The JSON tags of `PasswordOptions` in
    `password.go` and `Settings` in `settings.go` must stay in step: `length`,
-   `lowercase`, `uppercase`, `digits`, `symbols`, `noLookalikes`,
+   `lowercase`, `uppercase`, `digits`, `symbols`, `safeSymbols`, `noLookalikes`,
    `requireEach`. Change both sides together, and add a test for new options.
 3. **Stay Go and native.** The interface lives in `ui.go` as FluidUI elements
    and `fluidui.Property` values. Do not add HTML, JavaScript, TypeScript, CSS or
@@ -125,7 +125,7 @@ checks plus the arm64 bundle and `dist/Passyog-macos-arm64.zip` for a release.
 with its entropy in bits. `ui.go` keeps the screen state in `fluidui.Property`
 values and binds the controls to them, so the window follows the state without
 any JavaScript. The options are `length`, `lowercase`, `uppercase`, `digits`,
-`symbols`, `noLookalikes` and `requireEach`.
+`symbols`, `safeSymbols`, `noLookalikes` and `requireEach`.
 
 Settings and window state are saved as JSON in
 `~/Library/Application Support/Passyog/` (`settings.json` and `window.json`).

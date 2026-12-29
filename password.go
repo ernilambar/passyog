@@ -16,6 +16,9 @@ const (
 	digitChars     = "0123456789"
 	symbolChars    = "!@#$%^&*()-_=+[]{};:,.?/"
 
+	// safeSymbolChars are the symbols that need no quoting in a POSIX shell.
+	safeSymbolChars = "-_.+=@"
+
 	// lookalikeChars are the characters users confuse in small type.
 	lookalikeChars = "Il1O0o"
 
@@ -30,6 +33,7 @@ type PasswordOptions struct {
 	Uppercase    bool `json:"uppercase"`
 	Digits       bool `json:"digits"`
 	Symbols      bool `json:"symbols"`
+	SafeSymbols  bool `json:"safeSymbols"`
 	NoLookalikes bool `json:"noLookalikes"`
 	RequireEach  bool `json:"requireEach"`
 }
@@ -44,6 +48,10 @@ type Password struct {
 // characterSets returns the selected sets, in a fixed order, without the
 // look-alike characters when the user asked for that.
 func (o PasswordOptions) characterSets() []string {
+	symbols := symbolChars
+	if o.SafeSymbols {
+		symbols = safeSymbolChars
+	}
 	sets := make([]string, 0, 4)
 	for _, selected := range []struct {
 		on    bool
@@ -52,7 +60,7 @@ func (o PasswordOptions) characterSets() []string {
 		{o.Lowercase, lowercaseChars},
 		{o.Uppercase, uppercaseChars},
 		{o.Digits, digitChars},
-		{o.Symbols, symbolChars},
+		{o.Symbols, symbols},
 	} {
 		if !selected.on {
 			continue

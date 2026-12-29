@@ -44,7 +44,7 @@ wails3 doctor
    passwords in UI code.
 2. **Options are a contract.** The JSON tags of `PasswordOptions` in
    `password.go` and `Settings` in `settings.go` must stay in step: `length`,
-   `lowercase`, `uppercase`, `digits`, `symbols`, `noLookalikes`,
+   `lowercase`, `uppercase`, `digits`, `symbols`, `safeSymbols`, `noLookalikes`,
    `requireEach`. Change both sides together, and add a test for new options.
 3. **Stay Go and native.** The interface lives in `ui.go` as FluidUI elements
    and `fluidui.Property` values. Do not add HTML, JavaScript, TypeScript, CSS or

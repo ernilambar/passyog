@@ -20,6 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/ernilambar/passyog/main/install.sh 
 - Length from 4 to 128 characters with lowercase, uppercase, digits and symbols,
   optionally requiring one of each
 - Optional exclusion of look-alike characters (`I l 1 O 0 o`)
+- Optional safe symbols (`- _ . + = @`) with no shell metacharacters
 - Live entropy estimate and strength label
 - Copy to clipboard (`⌘C`); `⌘R` or Space regenerates
 

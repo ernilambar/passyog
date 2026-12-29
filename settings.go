@@ -16,6 +16,7 @@ type Settings struct {
 	Uppercase    bool `json:"uppercase"`
 	Digits       bool `json:"digits"`
 	Symbols      bool `json:"symbols"`
+	SafeSymbols  bool `json:"safeSymbols"`
 	NoLookalikes bool `json:"noLookalikes"`
 	RequireEach  bool `json:"requireEach"`
 }
@@ -39,6 +40,7 @@ func (s Settings) passwordOptions() PasswordOptions {
 		Uppercase:    s.Uppercase,
 		Digits:       s.Digits,
 		Symbols:      s.Symbols,
+		SafeSymbols:  s.SafeSymbols,
 		NoLookalikes: s.NoLookalikes,
 		RequireEach:  s.RequireEach,
 	}
@@ -79,6 +81,7 @@ func loadSettings(path string) Settings {
 		"uppercase":    &settings.Uppercase,
 		"digits":       &settings.Digits,
 		"symbols":      &settings.Symbols,
+		"safeSymbols":  &settings.SafeSymbols,
 		"noLookalikes": &settings.NoLookalikes,
 		"requireEach":  &settings.RequireEach,
 	} {
