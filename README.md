@@ -2,9 +2,10 @@
 
 A tiny native password generator for macOS.
 
-[![Latest release](https://img.shields.io/github/v/release/ernilambar/passyog)](https://github.com/ernilambar/passyog/releases)
-![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue?logo=apple&logoColor=white)
-![Apple silicon](https://img.shields.io/badge/Apple%20silicon-arm64-black?logo=apple&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/passyog?label=release&color=blue)](https://github.com/ernilambar/passyog/releases/latest)
+[![CI status](https://img.shields.io/github/actions/workflow/status/ernilambar/passyog/ci.yml?branch=main&label=CI)](https://github.com/ernilambar/passyog/actions/workflows/ci.yml)
+[![Supported platforms](https://img.shields.io/badge/platform-macOS%2015%2B-blue?logo=apple)](#install)
+[![License](https://img.shields.io/github/license/ernilambar/passyog?label=license&color=blue)](LICENSE)
 
 ## Install
 
