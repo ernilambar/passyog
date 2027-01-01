@@ -18,20 +18,20 @@ wails3 doctor
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `wails3 dev` | Build, open the real window and restart on Go changes |
-| `./scripts/dev.sh` | Build the arm64 bundle, install to `/Applications` and open it |
-| `./scripts/dev.sh --release` | Same, using the verified bundle from `dist/` |
-| `./scripts/bundle.sh` | Run the quality gate and build `dist/` release assets |
-| `./scripts/release.sh vX.Y.Z` | Tag and push a release matching `wails.yaml` |
-| `wails3 shot --out /tmp/passyog.png` | Render the first frame off screen (`--dark` for dark mode) |
-| `wails3 build --targets darwin/arm64` | Build `bin/Passyog.app` |
-| `wails3 package --targets darwin/arm64` | Build an ad hoc-signed disk image in `bin/` |
-| `go test ./...` | Run tests |
-| `go vet ./...` | Lint |
-| `go fmt ./...` | Format |
-| `go build -o /dev/null ./...` | Typecheck |
+| Command                                 | What it does                                                   |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `wails3 dev`                            | Build, open the real window and restart on Go changes          |
+| `./scripts/dev.sh`                      | Build the arm64 bundle, install to `/Applications` and open it |
+| `./scripts/dev.sh --release`            | Same, using the verified bundle from `dist/`                   |
+| `./scripts/bundle.sh`                   | Run the quality gate and build `dist/` release assets          |
+| `./scripts/release.sh vX.Y.Z`           | Tag and push a release matching `wails.yaml`                   |
+| `wails3 shot --out /tmp/passyog.png`    | Render the first frame off screen (`--dark` for dark mode)     |
+| `wails3 build --targets darwin/arm64`   | Build `bin/Passyog.app`                                        |
+| `wails3 package --targets darwin/arm64` | Build an ad hoc-signed disk image in `bin/`                    |
+| `go test ./...`                         | Run tests                                                      |
+| `go vet ./...`                          | Lint                                                           |
+| `go fmt ./...`                          | Format                                                         |
+| `go build -o /dev/null ./...`           | Typecheck                                                      |
 
 Set `WAILS_FLUIDUI_MCP=127.0.0.1:8765` to expose FluidUI's automation tools
 during development.
@@ -102,22 +102,22 @@ checks plus the arm64 bundle and `dist/Passyog-macos-arm64.zip` for a release.
 
 ## Layout
 
-| Path | What it holds |
-| --- | --- |
-| `main.go` | The Wails app, window options and custom theme |
-| `ui.go` | FluidUI layout, properties, actions and shortcuts |
-| `password.go` | Password generation, with no framework dependencies |
-| `password_test.go` | Tests for lengths, character sets and options |
-| `settings.go` | Settings defaults, loading and saving |
-| `settings_test.go` | Tests for settings persistence |
-| `window_state.go` | Window place persistence |
-| `install.sh` | Download, verify and install the latest release |
-| `scripts/dev.sh` | Build, install to `/Applications` and open the app |
-| `scripts/bundle.sh` | Run the quality gate and build `dist/` assets |
-| `scripts/release.sh` | Tag and push a release matching `wails.yaml` |
-| `.github/workflows/release.yml` | Publish the release and bump the tap |
-| `wails.yaml` | App identity, build and packaging |
-| `build/` | The app icon and disk image background |
+| Path                            | What it holds                                       |
+| ------------------------------- | --------------------------------------------------- |
+| `main.go`                       | The Wails app, window options and custom theme      |
+| `ui.go`                         | FluidUI layout, properties, actions and shortcuts   |
+| `password.go`                   | Password generation, with no framework dependencies |
+| `password_test.go`              | Tests for lengths, character sets and options       |
+| `settings.go`                   | Settings defaults, loading and saving               |
+| `settings_test.go`              | Tests for settings persistence                      |
+| `window_state.go`               | Window place persistence                            |
+| `install.sh`                    | Download, verify and install the latest release     |
+| `scripts/dev.sh`                | Build, install to `/Applications` and open the app  |
+| `scripts/bundle.sh`             | Run the quality gate and build `dist/` assets       |
+| `scripts/release.sh`            | Tag and push a release matching `wails.yaml`        |
+| `.github/workflows/release.yml` | Publish the release and bump the tap                |
+| `wails.yaml`                    | App identity, build and packaging                   |
+| `build/`                        | The app icon and disk image background              |
 
 ## How it works
 

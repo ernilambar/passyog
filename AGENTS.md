@@ -35,6 +35,7 @@ wails3 doctor
 - Test: `go test ./...`
 - Lint: `go vet ./...`
 - Format: `go fmt ./...`
+- Markdown format: `npx prettier@3 --write "**/*.md"` after editing any Markdown file
 - Typecheck: `go build -o /dev/null ./...`
 
 ## Conventions
@@ -73,6 +74,7 @@ go test ./...
 go build -o /dev/null ./...
 wails3 shot --out /tmp/passyog-shot.png
 wails3 build --targets darwin/arm64
+npx prettier@3 --check "**/*.md"
 ```
 
 `wails3 build` must produce `bin/Passyog.app`. For UI changes, also run

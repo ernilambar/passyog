@@ -74,7 +74,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          notes="$(npx --yes @nilambar/flatlog@3.3.0 get-release-notes "$version")"
+          notes="$(npx --yes @nilambar/flatlog@3.4.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
           # The current tag has no release yet, so releases/latest is the
           # previous release. This skips prereleases and drafts, and is wrong

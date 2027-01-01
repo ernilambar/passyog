@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
-- Add the safe symbols option, which limits symbols to `- _ . + = @`
+## X.X.X - YYYY-MM-DD
+
+- Added: Safe symbols option, which limits symbols to `- _ . + = @`
+
 ## 0.1.0 - 2026-12-28
-- Initial release
+
+- Added: Initial release
